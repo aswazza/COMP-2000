@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/background_light"
+    android:padding="24dp"
+    android:gravity="center_horizontal">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:background="@color/primary_teal"
+        android:textColor="@color/white"
+        android:text="Company Name"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:layout_marginBottom="24dp"
+        android:elevation="4dp"/>
+
+    <TextView
+        android:id="@+id/tv_room_type_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Room Type Requested"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:textColor="@color/text_dark"
+        android:layout_marginBottom="16dp"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@drawable/ic_launcher_background"
+        android:backgroundTint="@color/secondary_teal"
+        android:padding="16dp"
+        android:layout_marginBottom="24dp"
+        android:gravity="center">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="✓ Checking room type availability..."
+            android:textSize="16sp"
+            android:textColor="@color/text_dark"
+            android:paddingBottom="8dp"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="✓ Room type confirmed to be available"
+            android:textSize="16sp"
+            android:textColor="@color/text_dark"
+            android:textStyle="bold"
+            android:paddingBottom="8dp"/>
+
+        <TextView
+            android:id="@+id/tv_booking_info"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Booking Info: Room requested = meeting room"
+            android:textSize="16sp"
+            android:textColor="@color/text_dark"/>
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/btn_confirm_booking"
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
+        android:text="Confirm Full Booking"
+        android:textSize="16sp"
+        android:backgroundTint="@color/primary_teal"
+        android:textColor="@color/white"
+        android:layout_marginBottom="16dp"/>
+
+    <Button
+        android:id="@+id/btn_home"
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
+        android:text="Home Page"
+        android:textSize="16sp"
+        android:backgroundTint="@color/primary_teal"
+        android:textColor="@color/white"/>
+
+</LinearLayout>
