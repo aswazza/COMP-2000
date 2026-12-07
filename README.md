@@ -1,1 +1,1 @@
-# COMP-2000
+# COMP-2000 managers
