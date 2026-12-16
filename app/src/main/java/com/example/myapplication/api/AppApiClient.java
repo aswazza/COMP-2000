@@ -7,7 +7,6 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 public class AppApiClient {
 
-    // Update BASE_URL to your backend REST API endpoint URL (ending with /)
     private static final String BASE_URL = "http://10.240.72.69/comp2000/coursework/";
 
     private static AppApiService apiService;
