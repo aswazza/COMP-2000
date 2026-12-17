@@ -19,6 +19,9 @@ public interface AppBookingDao {
     @Query("SELECT * FROM bookings")
     List<AppBookingEntity> getAllBookings();
 
+    @Query("SELECT COUNT(*) FROM bookings WHERE roomName = :roomName AND date = :date AND time = :time AND status != 'Cancelled'")
+    int countOverlappingBookings(String roomName, String date, String time);
+
     @Query("DELETE FROM bookings WHERE id = :bookingId")
     void deleteBookingById(String bookingId);
 

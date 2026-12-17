@@ -65,7 +65,7 @@ public class MainRepository {
                     );
                     saveUserToLocalDb(userEntity, callback);
                 } else {
-                    // Save user locally for offline access if API server is not available
+
                     AppUserEntity localUser = new AppUserEntity(userId, name, surname, role);
                     saveUserToLocalDb(localUser, callback);
                 }
@@ -139,27 +139,35 @@ public class MainRepository {
     }
 
     public void createBooking(String roomName, String date, String time, String roomType, Callback<AppBookingEntity> callback) {
-        String bookingId = String.valueOf(System.currentTimeMillis());
-        BookingItem item = new BookingItem(bookingId, roomName, date, time, roomType, "Confirmed");
-
-        apiService.createBooking(item).enqueue(new retrofit2.Callback<BookingItem>() {
-            @Override
-            public void onResponse(Call<BookingItem> call, Response<BookingItem> response) {
-                AppBookingEntity entity = new AppBookingEntity(bookingId, roomName, date, time, roomType, "Confirmed");
-                executorService.execute(() -> {
-                    bookingDao.insertBooking(entity);
-                    mainHandler.post(() -> callback.onSuccess(entity));
-                });
+        executorService.execute(() -> {
+            int overlaps = bookingDao.countOverlappingBookings(roomName, date, time);
+            if (overlaps > 0) {
+                mainHandler.post(() -> callback.onError("Overlapping booking exists for " + roomName + " at " + date + " " + time));
+                return;
             }
 
-            @Override
-            public void onFailure(Call<BookingItem> call, Throwable t) {
-                AppBookingEntity entity = new AppBookingEntity(bookingId, roomName, date, time, roomType, "Confirmed");
-                executorService.execute(() -> {
-                    bookingDao.insertBooking(entity);
-                    mainHandler.post(() -> callback.onSuccess(entity));
-                });
-            }
+            String bookingId = String.valueOf(System.currentTimeMillis());
+            BookingItem item = new BookingItem(bookingId, roomName, date, time, roomType, "Confirmed");
+
+            apiService.createBooking(item).enqueue(new retrofit2.Callback<BookingItem>() {
+                @Override
+                public void onResponse(Call<BookingItem> call, Response<BookingItem> response) {
+                    AppBookingEntity entity = new AppBookingEntity(bookingId, roomName, date, time, roomType, "Confirmed");
+                    executorService.execute(() -> {
+                        bookingDao.insertBooking(entity);
+                        mainHandler.post(() -> callback.onSuccess(entity));
+                    });
+                }
+
+                @Override
+                public void onFailure(Call<BookingItem> call, Throwable t) {
+                    AppBookingEntity entity = new AppBookingEntity(bookingId, roomName, date, time, roomType, "Confirmed");
+                    executorService.execute(() -> {
+                        bookingDao.insertBooking(entity);
+                        mainHandler.post(() -> callback.onSuccess(entity));
+                    });
+                }
+            });
         });
     }
 
