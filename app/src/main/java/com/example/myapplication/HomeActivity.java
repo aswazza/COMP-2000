@@ -3,6 +3,7 @@ package com.example.myapplication;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -28,16 +29,27 @@ public class HomeActivity extends AppCompatActivity {
         btnCancelBooking = findViewById(R.id.btn_cancel_booking);
         btnHome = findViewById(R.id.btn_home);
 
+        TextView tvBooking1 = findViewById(R.id.tv_booking_1);
+        TextView tvBooking2 = findViewById(R.id.tv_booking_2);
+
         String userId = getIntent().getStringExtra("USER_ID");
         if (userId == null) {
             userId = "default_user";
         }
 
-        // Fetch bookings from REST API / Room database cache
         repository.fetchBookings(userId, new MainRepository.Callback<List<AppBookingEntity>>() {
             @Override
             public void onSuccess(List<AppBookingEntity> bookings) {
-                // Bookings loaded from local Room DB / Remote API
+                if (bookings != null && !bookings.isEmpty()) {
+                    if (bookings.size() >= 1) {
+                        AppBookingEntity b1 = bookings.get(0);
+                        tvBooking1.setText("• " + b1.getRoomName() + ", " + b1.getDate() + ", " + b1.getTime());
+                    }
+                    if (bookings.size() >= 2) {
+                        AppBookingEntity b2 = bookings.get(1);
+                        tvBooking2.setText("• " + b2.getRoomName() + ", " + b2.getDate() + ", " + b2.getTime());
+                    }
+                }
             }
 
             @Override

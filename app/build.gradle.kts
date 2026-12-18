@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
+layout.buildDirectory.set(file("C:/tmp/comp2000_build/app"))
+
 android {
     namespace = "com.example.myapplication"
     compileSdk {
