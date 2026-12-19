@@ -11,6 +11,7 @@ import com.example.myapplication.db.AppBookingEntity;
 import com.example.myapplication.db.AppRoomDatabase;
 import com.example.myapplication.db.AppUserDao;
 import com.example.myapplication.db.AppUserEntity;
+import com.example.myapplication.db.SessionManager;
 import com.example.myapplication.model.AuthResponse;
 import com.example.myapplication.model.BookingItem;
 import com.example.myapplication.model.User;
@@ -28,6 +29,7 @@ public class MainRepository {
     private final AppApiService apiService;
     private final AppUserDao userDao;
     private final AppBookingDao bookingDao;
+    private final SessionManager sessionManager;
     private final ExecutorService executorService;
     private final Handler mainHandler;
 
@@ -41,8 +43,13 @@ public class MainRepository {
         AppRoomDatabase db = AppRoomDatabase.getInstance(context);
         this.userDao = db.userDao();
         this.bookingDao = db.bookingDao();
+        this.sessionManager = new SessionManager(context);
         this.executorService = Executors.newFixedThreadPool(4);
         this.mainHandler = new Handler(Looper.getMainLooper());
+    }
+
+    public SessionManager getSessionManager() {
+        return sessionManager;
     }
 
     // -------------------------------------------------------------------------
@@ -57,32 +64,29 @@ public class MainRepository {
             public void onResponse(Call<AuthResponse> call, Response<AuthResponse> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     AuthResponse auth = response.body();
-                    AppUserEntity userEntity = new AppUserEntity(
-                            auth.getUserId() != null ? auth.getUserId() : userId,
-                            auth.getName() != null ? auth.getName() : name,
-                            auth.getSurname() != null ? auth.getSurname() : surname,
-                            auth.getRole() != null ? auth.getRole() : role
-                    );
-                    saveUserToLocalDb(userEntity, callback);
+                    String resolvedId = auth.getUserId() != null ? auth.getUserId() : userId;
+                    String resolvedName = auth.getName() != null ? auth.getName() : name;
+                    String resolvedRole = auth.getRole() != null ? auth.getRole() : role;
+                    AppUserEntity userEntity = new AppUserEntity(resolvedId, resolvedName, surname, resolvedRole);
+                    saveUserToLocalDbAndSession(userEntity, callback);
                 } else {
-
                     AppUserEntity localUser = new AppUserEntity(userId, name, surname, role);
-                    saveUserToLocalDb(localUser, callback);
+                    saveUserToLocalDbAndSession(localUser, callback);
                 }
             }
 
             @Override
             public void onFailure(Call<AuthResponse> call, Throwable t) {
-                // Save user locally for offline access
                 AppUserEntity localUser = new AppUserEntity(userId, name, surname, role);
-                saveUserToLocalDb(localUser, callback);
+                saveUserToLocalDbAndSession(localUser, callback);
             }
         });
     }
 
-    private void saveUserToLocalDb(AppUserEntity user, Callback<AppUserEntity> callback) {
+    private void saveUserToLocalDbAndSession(AppUserEntity user, Callback<AppUserEntity> callback) {
         executorService.execute(() -> {
             userDao.insertUser(user);
+            sessionManager.createLoginSession(user.getUserId(), user.getName() + " " + user.getSurname(), user.getRole());
             mainHandler.post(() -> callback.onSuccess(user));
         });
     }
@@ -95,7 +99,7 @@ public class MainRepository {
     }
 
     // -------------------------------------------------------------------------
-    // Booking Operations (API + Room Local Cache)
+    // Booking CRUD Operations (API + Room Local Cache)
     // -------------------------------------------------------------------------
 
     public void fetchBookings(String userId, Callback<List<AppBookingEntity>> callback) {
@@ -168,6 +172,27 @@ public class MainRepository {
                     });
                 }
             });
+        });
+    }
+
+    public void updateBookingStatus(String bookingId, String roomName, String date, String time, String roomType, String newStatus, Callback<Boolean> callback) {
+        BookingItem item = new BookingItem(bookingId, roomName, date, time, roomType, newStatus);
+        apiService.updateBooking(bookingId, item).enqueue(new retrofit2.Callback<BookingItem>() {
+            @Override
+            public void onResponse(Call<BookingItem> call, Response<BookingItem> response) {
+                executorService.execute(() -> {
+                    bookingDao.updateBookingStatus(bookingId, newStatus);
+                    mainHandler.post(() -> callback.onSuccess(true));
+                });
+            }
+
+            @Override
+            public void onFailure(Call<BookingItem> call, Throwable t) {
+                executorService.execute(() -> {
+                    bookingDao.updateBookingStatus(bookingId, newStatus);
+                    mainHandler.post(() -> callback.onSuccess(true));
+                });
+            }
         });
     }
 

@@ -11,12 +11,13 @@ import retrofit2.http.Body;
 import retrofit2.http.DELETE;
 import retrofit2.http.GET;
 import retrofit2.http.POST;
+import retrofit2.http.PUT;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
 
 public interface AppApiService {
 
-    @POST("api/login")
+    @POST("login")
     Call<AuthResponse> login(@Body User user);
 
     @GET("bookings")
@@ -24,6 +25,9 @@ public interface AppApiService {
 
     @POST("bookings")
     Call<BookingItem> createBooking(@Body BookingItem booking);
+
+    @PUT("bookings/{id}")
+    Call<BookingItem> updateBooking(@Path("id") String bookingId, @Body BookingItem booking);
 
     @DELETE("bookings/{id}")
     Call<Void> cancelBooking(@Path("id") String bookingId);

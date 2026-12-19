@@ -1,13 +1,13 @@
 package com.example.myapplication.api;
 
+import okhttp3.Credentials;
 import okhttp3.OkHttpClient;
+import okhttp3.Request;
 import okhttp3.logging.HttpLoggingInterceptor;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 public class AppApiClient {
-
-    private static final String BASE_URL = "http://10.240.72.69/comp2000/coursework/";
 
     private static AppApiService apiService;
 
@@ -16,13 +16,24 @@ public class AppApiClient {
             HttpLoggingInterceptor loggingInterceptor = new HttpLoggingInterceptor();
             loggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
 
-            OkHttpClient okHttpClient = new OkHttpClient.Builder()
-                    .addInterceptor(loggingInterceptor)
-                    .build();
+            OkHttpClient.Builder httpClientBuilder = new OkHttpClient.Builder()
+                    .addInterceptor(loggingInterceptor);
+
+            // Add Basic Authentication header if DB_USERNAME and DB_PASSWORD are set in DatabaseConfig
+            if (!"your_username_here".equalsIgnoreCase(DatabaseConfig.DB_USERNAME)) {
+                httpClientBuilder.addInterceptor(chain -> {
+                    Request original = chain.request();
+                    String credential = Credentials.basic(DatabaseConfig.DB_USERNAME, DatabaseConfig.DB_PASSWORD);
+                    Request request = original.newBuilder()
+                            .header("Authorization", credential)
+                            .build();
+                    return chain.proceed(request);
+                });
+            }
 
             Retrofit retrofit = new Retrofit.Builder()
-                    .baseUrl(BASE_URL)
-                    .client(okHttpClient)
+                    .baseUrl(DatabaseConfig.getBaseUrl())
+                    .client(httpClientBuilder.build())
                     .addConverterFactory(GsonConverterFactory.create())
                     .build();
 

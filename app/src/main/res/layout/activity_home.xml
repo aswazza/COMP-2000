@@ -29,34 +29,13 @@
         android:textColor="@color/text_dark"
         android:layout_marginBottom="16dp"/>
 
-    <!-- Bookings List Container -->
-    <LinearLayout
-        android:id="@+id/ll_bookings_container"
+    <!-- Bookings RecyclerView -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rv_bookings"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:background="@drawable/ic_launcher_background"
-        android:backgroundTint="@color/secondary_teal"
-        android:padding="16dp"
-        android:layout_marginBottom="24dp">
-
-        <TextView
-            android:id="@+id/tv_booking_1"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="• Room B, 15/07/27, 2pm"
-            android:textSize="16sp"
-            android:textColor="@color/text_dark"
-            android:paddingBottom="8dp"/>
-
-        <TextView
-            android:id="@+id/tv_booking_2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="• Room D, 18/05/27, 1pm"
-            android:textSize="16sp"
-            android:textColor="@color/text_dark"/>
-    </LinearLayout>
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginBottom="16dp"/>
 
     <Button
         android:id="@+id/btn_book_room"

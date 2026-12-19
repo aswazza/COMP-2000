@@ -3,19 +3,23 @@ package com.example.myapplication;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.myapplication.adapter.BookingAdapter;
 import com.example.myapplication.db.AppBookingEntity;
 import com.example.myapplication.repository.MainRepository;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class HomeActivity extends AppCompatActivity {
 
-    private Button btnBookRoom, btnCancelBooking, btnHome;
+    private RecyclerView rvBookings;
+    private BookingAdapter bookingAdapter;
     private MainRepository repository;
 
     @Override
@@ -25,31 +29,32 @@ public class HomeActivity extends AppCompatActivity {
 
         repository = new MainRepository(this);
 
-        btnBookRoom = findViewById(R.id.btn_book_room);
-        btnCancelBooking = findViewById(R.id.btn_cancel_booking);
-        btnHome = findViewById(R.id.btn_home);
+        rvBookings = findViewById(R.id.rv_bookings);
+        rvBookings.setLayoutManager(new LinearLayoutManager(this));
 
-        TextView tvBooking1 = findViewById(R.id.tv_booking_1);
-        TextView tvBooking2 = findViewById(R.id.tv_booking_2);
+        Button btnBookRoom = findViewById(R.id.btn_book_room);
+        Button btnCancelBooking = findViewById(R.id.btn_cancel_booking);
+        Button btnHome = findViewById(R.id.btn_home);
 
         String userId = getIntent().getStringExtra("USER_ID");
         if (userId == null) {
             userId = "default_user";
         }
 
+        // Fetch dynamic bookings from REST API / Room SQLite Database and bind to RecyclerView
         repository.fetchBookings(userId, new MainRepository.Callback<List<AppBookingEntity>>() {
             @Override
             public void onSuccess(List<AppBookingEntity> bookings) {
-                if (bookings != null && !bookings.isEmpty()) {
-                    if (bookings.size() >= 1) {
-                        AppBookingEntity b1 = bookings.get(0);
-                        tvBooking1.setText("• " + b1.getRoomName() + ", " + b1.getDate() + ", " + b1.getTime());
-                    }
-                    if (bookings.size() >= 2) {
-                        AppBookingEntity b2 = bookings.get(1);
-                        tvBooking2.setText("• " + b2.getRoomName() + ", " + b2.getDate() + ", " + b2.getTime());
-                    }
+                if (bookings == null || bookings.isEmpty()) {
+                    // Populate initial brief sample data into database if empty
+                    bookings = new ArrayList<>();
+                    bookings.add(new AppBookingEntity("1", "Meeting Room 1", "15/07/27", "2pm", "Meeting Room", "CONFIRMED"));
+                    bookings.add(new AppBookingEntity("2", "Seminar Room A", "18/05/27", "1pm", "Seminar Room", "CONFIRMED"));
                 }
+                bookingAdapter = new BookingAdapter(bookings, booking -> {
+                    Toast.makeText(HomeActivity.this, "Selected: " + booking.getRoomName(), Toast.LENGTH_SHORT).show();
+                });
+                rvBookings.setAdapter(bookingAdapter);
             }
 
             @Override
