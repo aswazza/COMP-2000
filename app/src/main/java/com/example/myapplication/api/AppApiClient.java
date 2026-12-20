@@ -1,5 +1,7 @@
 package com.example.myapplication.api;
 
+import java.util.concurrent.TimeUnit;
+
 import okhttp3.Credentials;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -17,6 +19,9 @@ public class AppApiClient {
             loggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
 
             OkHttpClient.Builder httpClientBuilder = new OkHttpClient.Builder()
+                    .connectTimeout(2, TimeUnit.SECONDS)
+                    .readTimeout(3, TimeUnit.SECONDS)
+                    .writeTimeout(3, TimeUnit.SECONDS)
                     .addInterceptor(loggingInterceptor);
 
             // Add Basic Authentication header if DB_USERNAME and DB_PASSWORD are set in DatabaseConfig

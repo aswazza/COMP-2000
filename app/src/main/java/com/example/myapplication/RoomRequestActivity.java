@@ -56,6 +56,7 @@ public class RoomRequestActivity extends AppCompatActivity {
 
         final String finalRoomName = roomName;
         final String finalRoomType = roomType;
+        final String finalRoomSize = roomSize;
 
         btnConfirmBooking.setOnClickListener(v -> {
             String date = etBookingDate.getText().toString().trim();
@@ -74,6 +75,9 @@ public class RoomRequestActivity extends AppCompatActivity {
                     Intent intent = new Intent(RoomRequestActivity.this, BookingConfirmationActivity.class);
                     intent.putExtra("ROOM_TYPE", finalRoomType);
                     intent.putExtra("ROOM_NAME", finalRoomName);
+                    intent.putExtra("ROOM_SIZE", finalRoomSize);
+                    intent.putExtra("BOOKING_DATE", date);
+                    intent.putExtra("BOOKING_TIME", time);
                     intent.putExtra("ON_BEHALF", onBehalf);
                     startActivity(intent);
                     finish();
