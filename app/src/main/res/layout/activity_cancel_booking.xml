@@ -1,77 +1,116 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@color/background_light"
-    android:padding="24dp"
+    android:padding="20dp"
     android:gravity="center_horizontal">
 
+    <!-- Header -->
     <TextView
         android:layout_width="match_parent"
-        android:layout_height="60dp"
+        android:layout_height="55dp"
         android:background="@color/primary_teal"
         android:textColor="@color/white"
-        android:text="Company Name"
+        android:text="Cancel Bookings"
         android:textSize="20sp"
         android:textStyle="bold"
         android:gravity="center"
-        android:layout_marginBottom="24dp"
+        android:layout_marginBottom="16dp"
         android:elevation="4dp"/>
 
     <TextView
+        android:id="@+id/tv_cancel_subtitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Select a booking to cancel"
-        android:textSize="22sp"
+        android:text="Select a booking from your active list to cancel:"
+        android:textSize="16sp"
         android:textStyle="bold"
         android:textColor="@color/text_dark"
-        android:layout_marginBottom="16dp"/>
+        android:layout_marginBottom="12dp"/>
 
-    <RadioGroup
-        android:id="@+id/rg_bookings"
+    <!-- Active Bookings RecyclerView -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rv_cancellable_bookings"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginBottom="12dp"/>
+
+    <!-- Selected Booking Details Card -->
+    <androidx.cardview.widget.CardView
+        android:id="@+id/card_selected_booking"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/ic_launcher_background"
-        android:backgroundTint="@color/secondary_teal"
-        android:padding="20dp"
-        android:layout_marginBottom="24dp"
-        android:orientation="vertical">
+        android:layout_marginBottom="12dp"
+        app:cardCornerRadius="10dp"
+        app:cardElevation="3dp"
+        app:cardBackgroundColor="@color/secondary_teal">
 
-        <RadioButton
-            android:id="@+id/rb_booking_1"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Room B, 15/07/27, 2pm"
-            android:textSize="16sp"
-            android:textColor="@color/text_dark"
-            android:checked="true"
-            android:paddingBottom="12dp"/>
+            android:orientation="vertical"
+            android:padding="14dp">
 
-        <RadioButton
-            android:id="@+id/rb_booking_2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Room D, 18/05/27, 1pm"
-            android:textSize="16sp"
-            android:textColor="@color/text_dark"/>
-    </RadioGroup>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Selected for Cancellation:"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:textColor="@color/primary_teal"
+                android:layout_marginBottom="4dp"/>
 
+            <TextView
+                android:id="@+id/tv_selected_room"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Room: None Selected"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="@color/text_dark"/>
+
+            <TextView
+                android:id="@+id/tv_selected_date_time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Date &amp; Time: --"
+                android:textSize="14sp"
+                android:textColor="@color/text_dark"/>
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
+    <!-- Cancellation Reason Input -->
+    <EditText
+        android:id="@+id/et_cancel_reason"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:hint="Reason for cancellation (optional)"
+        android:padding="12dp"
+        android:textSize="14sp"
+        android:background="@android:drawable/editbox_background_normal"
+        android:layout_marginBottom="12dp"/>
+
+    <!-- Confirm Cancellation Button -->
     <Button
         android:id="@+id/btn_cancel"
         android:layout_width="match_parent"
-        android:layout_height="55dp"
-        android:text="Cancel"
+        android:layout_height="50dp"
+        android:text="Confirm Cancellation"
         android:textSize="16sp"
-        android:backgroundTint="@color/primary_teal"
+        android:backgroundTint="#D90429"
         android:textColor="@color/white"
-        android:layout_marginBottom="16dp"/>
+        android:layout_marginBottom="8dp"/>
 
+    <!-- Home Page Button -->
     <Button
         android:id="@+id/btn_home"
         android:layout_width="match_parent"
-        android:layout_height="55dp"
-        android:text="Home Page"
+        android:layout_height="50dp"
+        android:text="Back to Dashboard"
         android:textSize="16sp"
         android:backgroundTint="@color/primary_teal"
         android:textColor="@color/white"/>

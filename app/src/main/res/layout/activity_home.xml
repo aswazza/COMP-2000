@@ -13,12 +13,22 @@
         android:layout_height="60dp"
         android:background="@color/primary_teal"
         android:textColor="@color/white"
-        android:text="Company Name"
+        android:text="Shared Office Space Manager"
         android:textSize="20sp"
         android:textStyle="bold"
         android:gravity="center"
-        android:layout_marginBottom="24dp"
+        android:layout_marginBottom="16dp"
         android:elevation="4dp"/>
+
+    <TextView
+        android:id="@+id/tv_user_greeting"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Welcome, User"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="@color/primary_teal"
+        android:layout_marginBottom="12dp"/>
 
     <TextView
         android:layout_width="wrap_content"
